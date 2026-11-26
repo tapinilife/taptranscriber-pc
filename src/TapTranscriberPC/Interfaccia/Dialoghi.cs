@@ -243,7 +243,7 @@ sealed class FinestraAggiornamento : Dialogo
         aperta.Show();
     }
 
-    FinestraAggiornamento(Window? padre, List<Rilascio> elenco) : base(padre, "Aggiornamento", 600)
+    FinestraAggiornamento(Window? padre, List<Rilascio> elenco) : base(padre, "Aggiornamento", 720)
     {
         novita = elenco;
         Topmost = padre == null;

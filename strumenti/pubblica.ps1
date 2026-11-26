@@ -1,4 +1,4 @@
-# Pubblica una nuova versione di TapTranscriber PC nelle Releases di github.com/tapinilife/taptranscriber-pc (pubblico).
+﻿# Pubblica una nuova versione di TapTranscriber PC nelle Releases di github.com/tapinilife/taptranscriber-pc (pubblico).
 # L'app installata la vede da sola all'avvio e propone l'aggiornamento con le novità.
 #
 # Uso:  .\strumenti\pubblica.ps1 -Versione 1.1.0 -Note "- Cosa cambia`n- Altra novità"
@@ -15,18 +15,21 @@ $ErrorActionPreference = "Stop"
 $repo = "tapinilife/taptranscriber-pc"
 $root = Split-Path $PSScriptRoot -Parent
 $progetto = Join-Path $root "src\TapTranscriberPC\TapTranscriberPC.csproj"
+# .NET 10 SDK: quello installato per l'utente (senza amministratore) se c'è, altrimenti quello di sistema
+$dotnet = Join-Path $env:LOCALAPPDATA "Microsoft\dotnet\dotnet.exe"
+if (-not (Test-Path $dotnet)) { $dotnet = "dotnet" }
 
 Push-Location $root
 try {
     # 1) Versione nel progetto
-    $xml = Get-Content $progetto -Raw
+    $xml = [IO.File]::ReadAllText($progetto)
     $xml = $xml -replace '<Version>[^<]*</Version>', "<Version>$Versione</Version>"
     [IO.File]::WriteAllText($progetto, $xml, (New-Object Text.UTF8Encoding $false))
 
     # 2) Compilazione (usa il .NET Desktop Runtime installato: l'eseguibile resta piccolo)
     Write-Host "Compilo la versione $Versione..."
     if (Test-Path pubblica) { Remove-Item pubblica -Recurse -Force }
-    dotnet publish $progetto -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o pubblica -nologo -v q
+    & $dotnet publish $progetto -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o pubblica -nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "Compilazione fallita." }
     Get-ChildItem pubblica -Filter *.pdb | Remove-Item
 

@@ -23,7 +23,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>it</SatelliteResourceLanguages>
     <DebugType>embedded</DebugType>
-    <NoWarn>$(NoWarn);WPF0001;CA1416;WFAC010</NoWarn>
+    <NoWarn>$(NoWarn);WPF0001;CA1416;WFAC010;WFO0003</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,6 +36,10 @@
     <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+  </ItemGroup>
+
+  <!-- Con .NET 10 per Windows la protezione dati è già inclusa; serve solo per la prova con .NET 8 -->
+  <ItemGroup Condition="'$(Prova8)' == 'true'">
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
   </ItemGroup>
 
