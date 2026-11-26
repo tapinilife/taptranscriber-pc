@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapTranscriber PC – anteprime</title>
+<style>
+:root{
+  --viola:#5E35B1; --viola2:#7E57C2; --violaTenue:#EDE7F6; --violaTesto:#3C3489;
+  --sfondo:#E9E6EF; --finestra:#F7F6FA; --pannello:#FFFFFF; --nav:#F0EEF5;
+  --testo:#1B1B1F; --tenue:#5F5D66; --bordo:#E0DDE7; --verde:#2E7D32; --verdeT:#E5F3E6;
+  --arancio:#B26A00; --aranciot:#FFF1DB; --rosso:#C62828; --rossoT:#FDE7E7; --blu:#1565C0; --bluT:#E3EEFB;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --violaTenue:#2E2647; --violaTesto:#D9CCFF; --sfondo:#141317; --finestra:#1E1D22; --pannello:#26252B; --nav:#1A191E;
+    --testo:#EDEBF2; --tenue:#A9A6B2; --bordo:#36343D; --verdeT:#1E3320; --verde:#7BC67E; --aranciot:#3A2C12; --arancio:#F0B54E;
+    --rossoT:#3D1C1C; --rosso:#F28B82; --bluT:#16273D; --blu:#8AB8F2;
+  }
+}
+:root[data-theme="dark"]{
+  --violaTenue:#2E2647; --violaTesto:#D9CCFF; --sfondo:#141317; --finestra:#1E1D22; --pannello:#26252B; --nav:#1A191E;
+  --testo:#EDEBF2; --tenue:#A9A6B2; --bordo:#36343D; --verdeT:#1E3320; --verde:#7BC67E; --aranciot:#3A2C12; --arancio:#F0B54E;
+  --rossoT:#3D1C1C; --rosso:#F28B82; --bluT:#16273D; --blu:#8AB8F2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sfondo);color:var(--testo);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header.top{padding:18px 16px 6px;max-width:1100px;margin:auto}
+header.top h1{font-size:20px;margin:0 0 4px}
+header.top p{margin:0;color:var(--tenue)}
+.schede{display:flex;flex-wrap:wrap;gap:6px;max-width:1100px;margin:12px auto 0;padding:0 16px}
+.schede button{border:1px solid var(--bordo);background:var(--pannello);color:var(--testo);border-radius:20px;padding:6px 12px;font:inherit;cursor:pointer}
+.schede button.on{background:var(--viola);color:#fff;border-color:var(--viola)}
+.palco{max-width:1100px;margin:14px auto 40px;padding:0 16px}
+.nota{background:var(--pannello);border:1px dashed var(--bordo);border-radius:10px;padding:10px 14px;margin-bottom:12px;color:var(--tenue);font-size:13px}
+.nota b{color:var(--testo)}
+/* finestra Windows */
+.win{background:var(--finestra);border:1px solid var(--bordo);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.18);overflow:hidden}
+.titlebar{display:flex;align-items:center;height:36px;padding-left:12px;font-size:12px;gap:8px;background:var(--nav);border-bottom:1px solid var(--bordo)}
+.titlebar .logo{width:16px;height:16px;border-radius:4px;background:var(--viola);display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.titlebar .sp{flex:1}
+.titlebar .c{width:46px;height:36px;display:grid;place-items:center;color:var(--tenue)}
+.app{display:flex;min-height:520px}
+.navv{width:200px;background:var(--nav);padding:8px;border-right:1px solid var(--bordo);flex-shrink:0}
+.navv .v{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--testo);position:relative;cursor:pointer}
+.navv .v.on{background:var(--pannello)}
+.navv .v.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--viola)}
+.navv .badge{margin-left:auto;background:var(--viola);color:#fff;border-radius:10px;font-size:11px;padding:0 7px}
+.navv .giu{position:absolute;bottom:8px}
+.corpo{flex:1;padding:22px 26px;min-width:0}
+h2{font-size:22px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--tenue);margin:0 0 16px}
+.card{background:var(--pannello);border:1px solid var(--bordo);border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bordo);background:var(--pannello);color:var(--testo);border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer}
+.btn.p{background:var(--viola);border-color:var(--viola);color:#fff}
+.btn.r{color:var(--rosso)}
+.btn.s{padding:3px 9px;font-size:12px}
+.riga{display:flex;align-items:center;gap:12px}
+.cresce{flex:1;min-width:0}
+.tenue{color:var(--tenue)}
+.piccolo{font-size:12px}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.tag.v{background:var(--verdeT);color:var(--verde)}
+.tag.a{background:var(--aranciot);color:var(--arancio)}
+.tag.r{background:var(--rossoT);color:var(--rosso)}
+.tag.b{background:var(--bluT);color:var(--blu)}
+.tag.g{background:var(--violaTenue);color:var(--violaTesto)}
+.drop{border:2px dashed var(--viola2);border-radius:12px;padding:26px;text-align:center;background:var(--violaTenue);color:var(--violaTesto);margin-bottom:18px}
+.drop .grande{font-size:16px;font-weight:600}
+.barra{height:4px;background:var(--bordo);border-radius:2px;overflow:hidden;margin-top:6px}
+.barra i{display:block;height:100%;background:var(--viola)}
+.ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--violaTenue);color:var(--violaTesto);font-size:16px;flex-shrink:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bordo);margin:14px 0 0}
+.tabs span{padding:8px 14px;cursor:pointer;color:var(--tenue);border-bottom:2px solid transparent}
+.tabs span.on{color:var(--testo);border-color:var(--viola);font-weight:600}
+.testo{background:var(--pannello);border:1px solid var(--bordo);border-top:0;border-radius:0 0 8px 8px;padding:16px 18px;min-height:230px}
+.testo p{margin:0 0 10px}
+.ora{color:var(--viola2);font-size:12px;font-variant-numeric:tabular-nums;margin-right:6px}
+.player{display:flex;align-items:center;gap:10px;background:var(--pannello);border:1px solid var(--bordo);border-radius:8px;padding:8px 12px}
+.play{width:30px;height:30px;border-radius:50%;background:var(--viola);color:#fff;display:grid;place-items:center;font-size:12px}
+.onda{flex:1;height:22px;background:repeating-linear-gradient(90deg,var(--viola2) 0 2px,transparent 2px 5px);opacity:.45;border-radius:3px;-webkit-mask:linear-gradient(180deg,transparent 0 20%,#000 20% 80%,transparent 80%)}
+.menu{position:absolute;background:var(--pannello);border:1px solid var(--bordo);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:200px;z-index:2}
+.menu div{padding:6px 12px;border-radius:4px}
+.menu div.on{background:var(--violaTenue)}
+.menu hr{border:0;border-top:1px solid var(--bordo);margin:4px 0}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.check .q{width:18px;height:18px;border-radius:4px;background:var(--viola);color:#fff;font-size:12px;display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+.check .q.no{background:transparent;border:1.5px solid var(--tenue)}
+.toggle{width:40px;height:20px;border-radius:10px;background:var(--viola);position:relative;flex-shrink:0}
+.toggle::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.toggle.off{background:transparent;border:1.5px solid var(--tenue)}
+.toggle.off::after{left:3px;right:auto;top:2px;background:var(--tenue)}
+.passi{display:flex;gap:6px;margin-bottom:18px}
+.passi i{flex:1;height:4px;border-radius:2px;background:var(--bordo)}
+.passi i.on{background:var(--viola)}
+.wizard{max-width:720px;margin:0 auto;padding:28px 30px}
+.piede{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 8px;border-bottom:1px solid var(--bordo);text-align:left;vertical-align:middle}
+th{font-weight:600;color:var(--tenue);font-size:12px}
+.maniglia{color:var(--tenue);cursor:grab;letter-spacing:-2px}
+.dialog{max-width:520px;margin:40px auto;background:var(--pannello);border:1px solid var(--bordo);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dialog .t{padding:20px 22px 6px;font-size:18px;font-weight:600}
+.dialog .c{padding:0 22px 16px}
+.dialog .b{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;background:var(--nav);border-top:1px solid var(--bordo);border-radius:0 0 10px 10px}
+.explorer{position:relative;min-height:440px;padding:20px;background:var(--finestra)}
+.file{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:4px;width:330px}
+.file.on{background:var(--violaTenue)}
+.sep{height:1px;background:var(--bordo);margin:14px 0}
+@media (max-width:760px){
+  .navv{width:56px}.navv .v span.l,.navv .badge{display:none}
+  .corpo{padding:16px}
+  .wizard{padding:20px 16px}
+  .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>TapTranscriber PC · anteprime</h1>
+  <p>Disegni delle schermate prima di scrivere il codice. Si segue il tema chiaro/scuro di Windows. Tocca le voci per cambiare schermata.</p>
+</header>
+<nav class="schede" id="schede"></nav>
+<main class="palco" id="palco"></main>
+
+<template id="s-benvenuto" data-nome="1 · Benvenuto">
+<div class="nota"><b>Primo avvio, passo 1 di 4.</b> Si apre solo la prima volta (poi si può rivedere dalle Impostazioni).</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="wizard">
+  <div class="passi"><i class="on"></i><i></i><i></i><i></i></div>
+  <h2>Benvenuto in TapTranscriber PC</h2>
+  <p class="sub">Trascrive riunioni, vocali e video. Poi li riassume, li riscrive in bella e tira fuori l'elenco delle cose da fare.</p>
+  <div class="card riga"><div class="ico">🎙</div><div class="cresce"><b>Trascrivi</b><div class="tenue piccolo">Audio e video, anche di ore: se il file è grande lo divide da solo e rimette insieme il testo.</div></div></div>
+  <div class="card riga"><div class="ico">≡</div><div class="cresce"><b>Riassumi, riscrivi, attività</b><div class="tenue piccolo">Riassunto, verbale pulito ed elenco finale "chi fa cosa, entro quando".</div></div></div>
+  <div class="card riga"><div class="ico">⇪</div><div class="cresce"><b>Dal tasto destro</b><div class="tenue piccolo">Su un file: Invia a → TapTranscriber PC. Il risultato lo trovi nell'Archivio.</div></div></div>
+  <div class="card riga"><div class="ico">€</div><div class="cresce"><b>Gratis</b><div class="tenue piccolo">Usa i piani gratuiti di servizi esterni. Ti guido io a creare le chiavi, ci vogliono 5 minuti.</div></div></div>
+  <div class="piede"><span class="tenue piccolo">Versione 1.0.0</span><button class="btn p">Avanti →</button></div>
+</div></div>
+</template>
+
+<template id="s-privacy" data-nome="2 · Privacy">
+<div class="nota"><b>Primo avvio, passo 2 di 4.</b> Spiegazione onesta di dove vanno i dati, prima di creare qualsiasi chiave.</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="wizard">
+  <div class="passi"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  <h2>Dove vanno i tuoi dati</h2>
+  <p class="sub">TapTranscriber PC non ha un server suo: parla direttamente con i servizi che scegli tu.</p>
+  <div class="card">
+    <div class="check"><div class="q">✓</div><div><b>Le chiavi restano su questo PC</b><div class="tenue piccolo">Cifrate con la protezione di Windows: le può leggere solo il tuo utente. Non finiscono in file in giro né su GitHub.</div></div></div>
+    <div class="check"><div class="q">✓</div><div><b>L'archivio è solo sul PC</b><div class="tenue piccolo">Trascrizioni e audio ridotto, cifrati, in una cartella tua. Li elimini quando vuoi, uno alla volta o tutti.</div></div></div>
+    <div class="check"><div class="q">✓</div><div><b>Gli aggiornamenti sono in sola lettura</b><div class="tenue piccolo">L'app guarda solo le versioni pubblicate su GitHub. Non invia nulla di tuo.</div></div></div>
+  </div>
+  <div class="card">
+    <b>Cosa esce dal PC</b>
+    <p class="tenue piccolo" style="margin:4px 0 10px">L'audio da trascrivere e il testo da riassumere vanno al servizio in uso. Ogni servizio ha un'etichetta:</p>
+    <div class="riga" style="margin:6px 0"><span class="tag v">Non addestra</span><span class="tenue piccolo">i tuoi dati non servono a migliorare i loro modelli (Groq, Cloudflare)</span></div>
+    <div class="riga" style="margin:6px 0"><span class="tag a">Addestramento spento</span><span class="tenue piccolo">lo farebbe, ma lo spegni tu nel loro pannello (Mistral): te lo faccio fare io al passo dopo</span></div>
+    <div class="riga" style="margin:6px 0"><span class="tag r">Addestra</span><span class="tenue piccolo">nel piano gratuito usa i dati (Gemini): resta spento, lo accendi solo se vuoi</span></div>
+  </div>
+  <div class="card riga" style="background:var(--violaTenue);border-color:transparent"><div class="ico" style="background:var(--pannello)">ⓘ</div><div class="tenue piccolo cresce" style="color:var(--violaTesto)">Se trascrivi una riunione con altre persone, avvisale: per la legge sulla privacy (GDPR) devono saperlo.</div></div>
+  <div class="piede"><button class="btn">← Indietro</button><button class="btn p">Ho capito, avanti →</button></div>
+</div></div>
+</template>
+
+<template id="s-chiavi" data-nome="3 · Chiavi">
+<div class="nota"><b>Primo avvio, passo 3 di 4.</b> Una scheda per servizio. Basta Groq per iniziare; gli altri servono come riserva quando finisce la quota. La guida di Groq è aperta, le altre si aprono con "Come si crea".</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="wizard">
+  <div class="passi"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+  <h2>Crea le chiavi gratuite</h2>
+  <p class="sub">Ne basta una. Più ne aggiungi, più ore al giorno puoi trascrivere.</p>
+
+  <div class="card">
+    <div class="riga"><div class="cresce"><b>Groq</b> <span class="tag v">Non addestra</span> <span class="tag g">consigliato</span><div class="tenue piccolo">Trascrizione e testo · circa 8 ore di audio al giorno</div></div><span class="piccolo" style="color:var(--verde)">✓ Impostata · gsk_••••X2Q</span><button class="btn s">Cambia</button></div>
+    <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--violaTenue)">
+      <div class="piccolo" style="font-weight:600;color:var(--violaTesto)">Come si crea (gratis) ▴</div>
+      <ol class="piccolo" style="margin:6px 0 0;padding-left:18px">
+        <li><a style="color:var(--viola2)">Apri console.groq.com/keys ↗</a></li>
+        <li>Accedi con Google. Non serve la carta di credito.</li>
+        <li>"Create API Key", nome TapTranscriber PC, scadenza "No expiration".</li>
+        <li>"Copy", poi qui premi Inserisci → Incolla → Salva.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card riga"><div class="cresce"><b>Mistral</b> <span class="tag a">Addestramento spento</span><div class="tenue piccolo">Riassunti e riscrittura di riunioni lunghe · anche trascrizione</div></div><span class="piccolo tenue">Non impostata</span><button class="btn s">Inserisci</button></div>
+  <div class="card riga"><div class="cresce"><b>Cloudflare</b> <span class="tag v">Non addestra</span><div class="tenue piccolo">Riserva · circa 3 ore e mezza di audio al giorno</div></div><span class="piccolo tenue">Non impostata</span><button class="btn s">Inserisci</button></div>
+  <div class="card riga"><div class="cresce"><b>Gemini</b> <span class="tag r">Addestra</span><div class="tenue piccolo">Ultima riserva, spenta finché non la accendi</div></div><span class="piccolo tenue">Non impostata</span><button class="btn s">Inserisci</button></div>
+  <div class="piede"><button class="btn">← Indietro</button><span><button class="btn">Lo faccio dopo</button> <button class="btn p">Avanti →</button></span></div>
+</div></div>
+</template>
+
+<template id="s-popup" data-nome="3b · Popup chiave">
+<div class="nota"><b>Il popup di inserimento</b>, come sul telefono. Per Mistral c'è in più il controllo dell'addestramento: l'app non usa Mistral finché non spunti la casella.</div>
+<div class="dialog">
+  <div class="t">Chiave Mistral</div>
+  <div class="c">
+    <p class="tenue piccolo" style="margin:0 0 10px">Incolla la chiave copiata da console.mistral.ai.</p>
+    <div class="riga"><div class="cresce" style="border:1px solid var(--bordo);border-bottom:2px solid var(--viola);border-radius:5px;padding:6px 10px;font-family:Consolas,monospace;letter-spacing:2px">••••••••••••••••••••</div><button class="btn">👁</button><button class="btn">Incolla</button></div>
+    <div class="card" style="margin-top:14px;background:var(--aranciot);border-color:transparent">
+      <b class="piccolo" style="color:var(--arancio)">Prima spegni l'addestramento</b>
+      <ol class="piccolo" style="margin:4px 0 6px;padding-left:18px">
+        <li><a style="color:var(--viola2)">Apri admin.mistral.ai → Privacy ↗</a></li>
+        <li>Disattiva l'uso dei dati per l'addestramento e conferma.</li>
+      </ol>
+      <div class="check"><div class="q no"></div><div class="piccolo">Fatto, l'ho spento</div></div>
+    </div>
+  </div>
+  <div class="b"><button class="btn r" style="margin-right:auto">Elimina</button><button class="btn">Annulla</button><button class="btn p">Salva</button></div>
+</div>
+</template>
+
+<template id="s-fine" data-nome="4 · Invia a">
+<div class="nota"><b>Primo avvio, passo 4 di 4.</b> Collegamento con Esplora file. Non servono permessi da amministratore.</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="wizard">
+  <div class="passi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <h2>Ultime scelte</h2>
+  <p class="sub">Le puoi cambiare quando vuoi dalle Impostazioni.</p>
+  <div class="card">
+    <div class="riga" style="margin:6px 0"><div class="cresce"><b>"Invia a → TapTranscriber PC"</b><div class="tenue piccolo">Tasto destro su audio o video</div></div><div class="toggle"></div></div>
+    <div class="sep"></div>
+    <div class="riga" style="margin:6px 0"><div class="cresce"><b>"Trascrivi con TapTranscriber" nel menu</b><div class="tenue piccolo">Su Windows 11 compare sotto "Mostra altre opzioni"</div></div><div class="toggle"></div></div>
+    <div class="sep"></div>
+    <div class="riga" style="margin:6px 0"><div class="cresce"><b>Lavora in sottofondo</b><div class="tenue piccolo">Icona vicino all'orologio: la coda continua anche a finestra chiusa</div></div><div class="toggle"></div></div>
+    <div class="sep"></div>
+    <div class="riga" style="margin:6px 0"><div class="cresce"><b>Avvia con Windows</b><div class="tenue piccolo">Utile se lasci file in coda per la quota finita</div></div><div class="toggle off"></div></div>
+    <div class="sep"></div>
+    <div class="riga" style="margin:6px 0"><div class="cresce"><b>Lingua dell'audio</b></div><span class="btn s">Italiano ▾</span></div>
+  </div>
+  <div class="piede"><button class="btn">← Indietro</button><button class="btn p">Inizia</button></div>
+</div></div>
+</template>
+
+<template id="s-home" data-nome="5 · Trascrivi e coda">
+<div class="nota"><b>Finestra principale.</b> Trascini qui i file (o arrivano da "Invia a"). La coda si salva: se chiudi o finisce la quota, riparte da dove era, pezzo per pezzo.</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="app">
+  <div class="navv" style="position:relative">
+    <div class="v on">⌂ <span class="l">Trascrivi</span><span class="badge">3</span></div>
+    <div class="v">🗂 <span class="l">Archivio</span></div>
+    <div class="v">❔ <span class="l">Guida</span></div>
+    <div class="v giu">⚙ <span class="l">Impostazioni</span></div>
+  </div>
+  <div class="corpo">
+    <h2>Trascrivi</h2>
+    <div class="drop"><div class="grande">Trascina qui audio o video</div><div class="piccolo" style="margin:4px 0 12px">mp3, m4a, wav, mp4, mov, wma… · anche di ore</div><button class="btn p">Scegli file…</button></div>
+    <div class="riga" style="margin-bottom:8px"><b class="cresce">Coda</b><span class="tenue piccolo">Oggi: Groq 3 h 10 min usate su 8 h</span></div>
+    <div class="card riga"><div class="ico">▶</div><div class="cresce"><b>Riunione cantiere 25-11.mp4</b><div class="tenue piccolo">1 h 42 min · Trascrivo il pezzo 6 di 11 con Groq</div><div class="barra"><i style="width:52%"></i></div></div><span class="tag b">In corso</span></div>
+    <div class="card riga"><div class="ico">⏸</div><div class="cresce"><b>Call fornitore.m4a</b><div class="tenue piccolo">48 min · Quota oraria finita su tutti i servizi · 4 pezzi su 5 già fatti</div></div><span class="tag a">Riprende alle 15:40</span><button class="btn s hide-m">Togli</button></div>
+    <div class="card riga"><div class="ico">⋯</div><div class="cresce"><b>Vocale Marco.ogg</b><div class="tenue piccolo">3 min</div></div><span class="tag g">In attesa</span><button class="btn s hide-m">Togli</button></div>
+    <div class="card riga"><div class="ico" style="background:var(--verdeT);color:var(--verde)">✓</div><div class="cresce"><b>Riunione settimanale.mp3</b><div class="tenue piccolo">58 min · finita alle 11:20 · riassunto e attività pronti</div></div><span class="tag v">Fatto</span><button class="btn s">Apri</button></div>
+  </div>
+</div></div>
+</template>
+
+<template id="s-risultato" data-nome="6 · Trascrizione aperta">
+<div class="nota"><b>Una trascrizione aperta.</b> Audio ridotto ascoltabile; toccando un orario nel testo l'audio salta lì. Le schede Riassunto, Riscritto e Attività si creano la prima volta che le apri (e poi restano in archivio).</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="app">
+  <div class="navv" style="position:relative">
+    <div class="v">⌂ <span class="l">Trascrivi</span></div>
+    <div class="v on">🗂 <span class="l">Archivio</span></div>
+    <div class="v">❔ <span class="l">Guida</span></div>
+    <div class="v giu">⚙ <span class="l">Impostazioni</span></div>
+  </div>
+  <div class="corpo" style="position:relative">
+    <div class="riga"><div class="cresce"><span class="tenue piccolo">← Archivio</span><h2>Riunione settimanale</h2><div class="tenue piccolo">25 nov 2026 · 58 min · Groq + Mistral · da C:\Riunioni\Riunione settimanale.mp3</div></div>
+      <button class="btn">Copia</button><button class="btn p">Esporta ▾</button></div>
+    <div class="menu" style="right:26px;top:86px"><div class="on">Word (.docx)</div><div>Testo (.txt)</div><div>Markdown (.md)</div><div>Sottotitoli (.srt)</div><hr><div class="tenue piccolo">Cosa includere: ☑ Riassunto ☑ Attività ☑ Trascrizione</div></div>
+    <div class="player" style="margin-top:12px"><div class="play">▶</div><span class="piccolo tenue">12:04</span><div class="onda"></div><span class="piccolo tenue">58:11</span></div>
+    <div class="tabs"><span>Trascrizione</span><span>Riassunto</span><span>Riscritto</span><span class="on">Attività</span></div>
+    <div class="testo">
+      <table>
+        <tr><th>Cosa</th><th>Chi</th><th>Entro</th><th class="hide-m">Dove se ne parla</th></tr>
+        <tr><td>Mandare l'offerta aggiornata al cliente</td><td>Marco</td><td>venerdì 28/11</td><td class="hide-m"><span class="ora">12:04</span></td></tr>
+        <tr><td>Verificare le misure del lotto 3</td><td>Giulia</td><td>lunedì 1/12</td><td class="hide-m"><span class="ora">24:37</span></td></tr>
+        <tr><td>Fissare la riunione con il fornitore</td><td>Nico</td><td>—</td><td class="hide-m"><span class="ora">41:15</span></td></tr>
+      </table>
+      <div class="riga" style="margin-top:14px"><button class="btn s">Rifai</button><span class="tenue piccolo">Creato con Mistral · <span class="tag a">Addestramento spento</span></span></div>
+    </div>
+  </div>
+</div></div>
+</template>
+
+<template id="s-riscrivi" data-nome="6b · Riscritto">
+<div class="nota"><b>Scheda Riscritto.</b> Scegli lo stile in alto; il testo resta modificabile a mano prima di esportarlo.</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="app">
+  <div class="navv" style="position:relative">
+    <div class="v">⌂ <span class="l">Trascrivi</span></div>
+    <div class="v on">🗂 <span class="l">Archivio</span></div>
+    <div class="v">❔ <span class="l">Guida</span></div>
+    <div class="v giu">⚙ <span class="l">Impostazioni</span></div>
+  </div>
+  <div class="corpo">
+    <div class="riga"><div class="cresce"><span class="tenue piccolo">← Archivio</span><h2>Riunione settimanale</h2></div><button class="btn">Copia</button><button class="btn p">Esporta ▾</button></div>
+    <div class="tabs"><span>Trascrizione</span><span>Riassunto</span><span class="on">Riscritto</span><span>Attività</span></div>
+    <div class="testo">
+      <div class="riga" style="margin-bottom:12px;flex-wrap:wrap;gap:6px"><span class="tenue piccolo">Stile:</span><span class="tag g" style="padding:4px 12px">Verbale</span><span class="tag" style="border:1px solid var(--bordo);padding:3px 12px">Mail</span><span class="tag" style="border:1px solid var(--bordo);padding:3px 12px">Testo pulito</span></div>
+      <p><b>Verbale riunione settimanale – 25 novembre 2026</b></p>
+      <p><b>Presenti:</b> Nico, Marco, Giulia.</p>
+      <p><b>1. Offerta cliente.</b> Marco aggiorna i prezzi con i nuovi costi del materiale e invia l'offerta entro venerdì.</p>
+      <p><b>2. Lotto 3.</b> Sono emerse differenze sulle misure; Giulia le ricontrolla entro lunedì…</p>
+    </div>
+  </div>
+</div></div>
+</template>
+
+<template id="s-archivio" data-nome="7 · Archivio">
+<div class="nota"><b>Archivio.</b> Ogni trascrizione con il suo audio ridotto (circa 15 MB all'ora), tutto cifrato sul PC. Elimini una voce o tutto.</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="app">
+  <div class="navv" style="position:relative">
+    <div class="v">⌂ <span class="l">Trascrivi</span><span class="badge">3</span></div>
+    <div class="v on">🗂 <span class="l">Archivio</span></div>
+    <div class="v">❔ <span class="l">Guida</span></div>
+    <div class="v giu">⚙ <span class="l">Impostazioni</span></div>
+  </div>
+  <div class="corpo">
+    <div class="riga"><h2 class="cresce">Archivio</h2><div style="border:1px solid var(--bordo);border-radius:5px;padding:5px 10px;background:var(--pannello);min-width:180px" class="tenue">🔍 Cerca nelle trascrizioni</div></div>
+    <p class="sub">14 trascrizioni · 186 MB sul disco</p>
+    <div class="card" style="padding:4px 8px">
+    <table>
+      <tr><th>Nome</th><th>Data</th><th class="hide-m">Durata</th><th class="hide-m">Pronto</th><th></th></tr>
+      <tr><td><b>Riunione settimanale</b></td><td>25 nov</td><td class="hide-m">58 min</td><td class="hide-m"><span class="tag g">Riassunto</span> <span class="tag g">Attività</span></td><td style="text-align:right"><button class="btn s">Apri</button> <button class="btn s r">🗑</button></td></tr>
+      <tr><td><b>Riunione cantiere 24-11</b></td><td>24 nov</td><td class="hide-m">1 h 42</td><td class="hide-m"><span class="tag g">Riassunto</span></td><td style="text-align:right"><button class="btn s">Apri</button> <button class="btn s r">🗑</button></td></tr>
+      <tr><td><b>Vocale Marco</b></td><td>22 nov</td><td class="hide-m">3 min</td><td class="hide-m"><span class="tenue piccolo">solo testo</span></td><td style="text-align:right"><button class="btn s">Apri</button> <button class="btn s r">🗑</button></td></tr>
+      <tr><td><b>Call fornitore</b></td><td>20 nov</td><td class="hide-m">48 min</td><td class="hide-m"><span class="tag g">Riscritto</span> <span class="tag g">Attività</span></td><td style="text-align:right"><button class="btn s">Apri</button> <button class="btn s r">🗑</button></td></tr>
+    </table>
+    </div>
+    <div class="riga" style="margin-top:12px"><span class="tenue piccolo cresce">Cartella: %LOCALAPPDATA%\TapTranscriberPC\Archivio</span><button class="btn">Togli solo gli audio</button><button class="btn r">Elimina tutto</button></div>
+  </div>
+</div></div>
+</template>
+
+<template id="s-impostazioni" data-nome="8 · Impostazioni e servizi">
+<div class="nota"><b>Impostazioni.</b> L'ordine dei servizi si cambia trascinando (⋮⋮). Se il primo ha finito la quota si passa al successivo; se l'hanno finita tutti, i file restano in coda.</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="app">
+  <div class="navv" style="position:relative">
+    <div class="v">⌂ <span class="l">Trascrivi</span></div>
+    <div class="v">🗂 <span class="l">Archivio</span></div>
+    <div class="v">❔ <span class="l">Guida</span></div>
+    <div class="v giu on">⚙ <span class="l">Impostazioni</span></div>
+  </div>
+  <div class="corpo">
+    <h2>Impostazioni</h2>
+    <p class="sub">Chiavi, ordine dei servizi, archivio, aggiornamenti.</p>
+    <b>Servizi per la trascrizione</b>
+    <div class="card" style="padding:4px 8px;margin-top:6px">
+    <table>
+      <tr><td class="maniglia">⋮⋮</td><td><b>Groq</b> <span class="tag v">Non addestra</span></td><td class="hide-m tenue piccolo">oggi 3 h 10 / 8 h</td><td class="piccolo" style="color:var(--verde)">✓ gsk_••••X2Q</td><td style="text-align:right"><div class="toggle" style="display:inline-block"></div></td></tr>
+      <tr><td class="maniglia">⋮⋮</td><td><b>Cloudflare</b> <span class="tag v">Non addestra</span></td><td class="hide-m tenue piccolo">oggi 0 / 3 h 30</td><td class="piccolo" style="color:var(--verde)">✓ ••••8fA</td><td style="text-align:right"><div class="toggle" style="display:inline-block"></div></td></tr>
+      <tr><td class="maniglia">⋮⋮</td><td><b>Mistral</b> <span class="tag a">Addestramento spento</span></td><td class="hide-m tenue piccolo">—</td><td class="piccolo" style="color:var(--verde)">✓ ••••k3D</td><td style="text-align:right"><div class="toggle" style="display:inline-block"></div></td></tr>
+      <tr><td class="maniglia">⋮⋮</td><td><b>Gemini</b> <span class="tag r">Addestra</span></td><td class="hide-m tenue piccolo">—</td><td class="piccolo tenue">Non impostata</td><td style="text-align:right"><div class="toggle off" style="display:inline-block"></div></td></tr>
+    </table>
+    </div>
+    <b>Servizi per riassunto, riscrittura e attività</b>
+    <div class="card" style="padding:4px 8px;margin-top:6px">
+    <table>
+      <tr><td class="maniglia">⋮⋮</td><td><b>Mistral</b> <span class="tag a">Addestramento spento</span></td><td class="hide-m tenue piccolo">legge riunioni lunghe intere</td><td style="text-align:right"><div class="toggle" style="display:inline-block"></div></td></tr>
+      <tr><td class="maniglia">⋮⋮</td><td><b>Groq</b> <span class="tag v">Non addestra</span></td><td class="hide-m tenue piccolo">divide le riunioni lunghe</td><td style="text-align:right"><div class="toggle" style="display:inline-block"></div></td></tr>
+      <tr><td class="maniglia">⋮⋮</td><td><b>Cloudflare</b> <span class="tag v">Non addestra</span></td><td class="hide-m tenue piccolo">divide le riunioni lunghe</td><td style="text-align:right"><div class="toggle" style="display:inline-block"></div></td></tr>
+    </table>
+    </div>
+    <div class="card">
+      <div class="riga" style="margin:4px 0"><div class="cresce"><b>Conserva l'audio ridotto in archivio</b><div class="tenue piccolo">Per riascoltare; circa 15 MB per ora di audio</div></div><div class="toggle"></div></div>
+      <div class="sep"></div>
+      <div class="riga" style="margin:4px 0"><div class="cresce"><b>Aggiornamenti</b><div class="tenue piccolo">Versione 1.0.0 · ultimo controllo oggi alle 9:12</div></div><button class="btn">Controlla ora</button></div>
+      <div class="sep"></div>
+      <div class="riga" style="margin:4px 0"><div class="cresce"><b>Rivedi la guida iniziale</b></div><button class="btn">Apri</button></div>
+    </div>
+  </div>
+</div></div>
+</template>
+
+<template id="s-aggiorna" data-nome="9 · Aggiornamento">
+<div class="nota"><b>All'avvio</b> l'app controlla GitHub (in sola lettura; senza Internet non dice nulla). Se c'è una versione nuova mostra le novità di tutte le versioni tra la tua e l'ultima e ti fa scegliere. "Non aggiornare a questa versione" salta solo la 1.2.0: quando esce la 1.3.0 te lo richiede. Da Impostazioni → Aggiornamenti puoi sempre aggiornare a mano, anche una versione saltata. La coda non si perde.</div>
+<div class="dialog">
+  <div class="t">È uscita la versione 1.2.0</div>
+  <div class="c">
+    <p class="tenue piccolo" style="margin:0 0 10px">Hai la 1.0.0 · 8,4 MB da scaricare</p>
+    <div class="card" style="max-height:220px;overflow:auto">
+      <b>1.2.0</b> <span class="tenue piccolo">· 10 dic</span>
+      <ul class="piccolo" style="margin:4px 0 10px;padding-left:18px"><li>Esporta anche in PDF.</li><li>Ricerca più veloce nell'archivio.</li></ul>
+      <b>1.1.0</b> <span class="tenue piccolo">· 2 dic</span>
+      <ul class="piccolo" style="margin:4px 0 0;padding-left:18px"><li>Aggiunto Cloudflare come servizio di riserva.</li><li>Corretto l'orario nei sottotitoli oltre l'ora.</li></ul>
+    </div>
+  </div>
+  <div class="b" style="flex-wrap:wrap"><button class="btn" style="margin-right:auto">Non aggiornare a questa versione</button><button class="btn">Chiedimelo la prossima volta</button><button class="btn p">Aggiorna ora</button></div>
+</div>
+<div class="nota" style="margin-top:18px"><b>Dopo "Aggiorna ora":</b> barra di avanzamento, controllo dell'impronta del file, poi l'installatore si apre, aggiorna e riapre TapTranscriber PC da solo.</div>
+<div class="dialog" style="margin-top:10px">
+  <div class="t">Aggiorno alla 1.2.0…</div>
+  <div class="c"><div class="barra" style="height:6px"><i style="width:64%"></i></div><p class="tenue piccolo" style="margin:8px 0 0">5,4 MB di 8,4 MB · poi TapTranscriber PC si riavvia</p></div>
+  <div class="b"><button class="btn">Annulla</button></div>
+</div>
+</template>
+
+<template id="s-suggerisci" data-nome="10 · Guida e suggerimenti">
+<div class="nota"><b>Guida</b> (nuova voce a sinistra): come si usa, chiavi, privacy, domande frequenti e <b>Suggerisci modifiche</b>. Il suggerimento parte dall'app, senza mail e senza account: sotto si vede esattamente cosa viene inviato.</div>
+<div class="win"><div class="titlebar"><div class="logo">T</div>TapTranscriber PC<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="app">
+  <div class="navv" style="position:relative">
+    <div class="v">⌂ <span class="l">Trascrivi</span></div>
+    <div class="v">🗂 <span class="l">Archivio</span></div>
+    <div class="v on">❔ <span class="l">Guida</span></div>
+    <div class="v giu">⚙ <span class="l">Impostazioni</span></div>
+  </div>
+  <div class="corpo">
+    <h2>Guida</h2>
+    <div class="tabs" style="margin-bottom:14px;flex-wrap:wrap"><span>Come si usa</span><span>Chiavi</span><span>Privacy</span><span>Domande</span><span class="on">Suggerisci modifiche</span></div>
+    <p class="sub">Un problema, un'idea, qualcosa che non ti torna? Scrivilo qui: arriva direttamente a chi sviluppa l'app.</p>
+    <div class="card">
+      <div class="riga" style="flex-wrap:wrap;gap:6px;margin-bottom:10px"><span class="tenue piccolo">Tipo:</span><span class="tag g" style="padding:4px 12px">💡 Idea</span><span class="tag" style="border:1px solid var(--bordo);padding:3px 12px">🐞 Problema</span><span class="tag" style="border:1px solid var(--bordo);padding:3px 12px">💬 Altro</span></div>
+      <div style="border:1px solid var(--bordo);border-bottom:2px solid var(--viola);border-radius:5px;padding:8px 10px;min-height:90px">Sarebbe comodo poter rinominare le trascrizioni nell'archivio, così le ritrovo per cliente.</div>
+      <div class="riga" style="margin-top:10px"><div style="border:1px solid var(--bordo);border-radius:5px;padding:6px 10px;flex:1" class="tenue">Il tuo nome (facoltativo)</div></div>
+      <div class="card" style="margin:12px 0 0;background:var(--nav)">
+        <b class="piccolo">Cosa viene inviato</b>
+        <div class="tenue piccolo">Il testo qui sopra, il nome se lo scrivi, la versione dell'app (1.0.0) e di Windows (11 24H2).<br>Mai: chiavi, trascrizioni, audio, nomi dei tuoi file.</div>
+        <div class="check" style="margin-bottom:0"><div class="q no"></div><div class="piccolo">Allega l'ultimo errore dell'app (solo il messaggio tecnico)</div></div>
+      </div>
+      <div class="riga" style="margin-top:12px"><span class="cresce"></span><button class="btn p">Invia suggerimento</button></div>
+    </div>
+    <div class="card riga"><div class="ico" style="background:var(--verdeT);color:var(--verde)">✓</div><div class="cresce"><b>I tuoi suggerimenti</b><div class="tenue piccolo">"Esporta anche in PDF" · 2 dic · <span class="tag v">Fatto nella 1.2.0</span></div></div></div>
+  </div>
+</div></div>
+</template>
+
+<template id="s-explorer" data-nome="11 · Tasto destro">
+<div class="nota"><b>In Esplora file.</b> Il file va in coda e parte la notifica di Windows quando è pronto. Funziona anche con più file selezionati.</div>
+<div class="win"><div class="titlebar">📁 Riunioni<div class="sp"></div><div class="c">—</div><div class="c">▢</div><div class="c">✕</div></div>
+<div class="explorer">
+  <div class="file">🎵 Riunione settimanale.mp3</div>
+  <div class="file on">🎞 Riunione cantiere 25-11.mp4</div>
+  <div class="file">🎵 Call fornitore.m4a</div>
+  <div class="menu" style="left:230px;top:70px">
+    <div>Apri</div><div>Riproduci</div><hr>
+    <div class="on">✎ Trascrivi con TapTranscriber</div><hr>
+    <div>Invia a ▸</div><div>Copia</div><div>Proprietà</div>
+  </div>
+  <div class="menu" style="left:432px;top:196px;min-width:230px">
+    <div>Cartella compressa</div><div>Desktop (crea collegamento)</div><div class="on">T&nbsp; TapTranscriber PC</div><div>Destinatario posta</div>
+  </div>
+  <div style="position:absolute;right:20px;bottom:20px;width:330px" class="card">
+    <div class="riga"><div class="logo" style="width:20px;height:20px;border-radius:5px;background:var(--viola);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700">T</div><b class="piccolo cresce">TapTranscriber PC</b><span class="tenue piccolo">ora</span></div>
+    <div style="margin-top:6px"><b>Trascrizione pronta</b><div class="tenue piccolo">Riunione cantiere 25-11 · 1 h 42 min · 3 attività trovate</div></div>
+    <div class="riga" style="margin-top:8px"><button class="btn s p">Apri</button><button class="btn s">Copia testo</button></div>
+  </div>
+</div></div>
+</template>
+
+<script>
+const tpl=[...document.querySelectorAll('template')];
+const schede=document.getElementById('schede'), palco=document.getElementById('palco');
+function mostra(i){
+  palco.innerHTML=''; palco.appendChild(tpl[i].content.cloneNode(true));
+  [...schede.children].forEach((b,j)=>b.classList.toggle('on',i===j));
+  try{localStorage.setItem('anteprima',i)}catch(e){}
+}
+tpl.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.dataset.nome;b.onclick=()=>mostra(i);schede.appendChild(b)});
+let s=0; try{s=+localStorage.getItem('anteprima')||0}catch(e){}
+mostra(Math.min(s,tpl.length-1));
+</script>
+</body>
+</html>
